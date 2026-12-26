@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Stock &amp; Availability Board — PROJECT - X3 AUTOMOTIVE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { accent: '#ff3b1f' },
+          fontFamily: {
+            display: ['Chakra Petch', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="bg-[#0d0f12] text-[#f4f5f7]">
+  <div id="x3-header"></div>
+
+  <main>
+    <!-- Banner -->
+    <section class="relative bg-[#090a0c] border-b border-white/8 overflow-hidden">
+      <div class="absolute inset-0 bg-tech-grid opacity-35"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-14">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div>
+            <span class="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.2em] text-emerald-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Real-Time Warehouse Feed
+            </span>
+            <h1 class="font-display font-bold text-3xl sm:text-5xl uppercase tracking-wide text-white mt-1.5">Live Availability Board</h1>
+            <p class="text-sm sm:text-base text-gray-400 mt-2 max-w-2xl">
+              Instant SKU stock lookup for customers. Toggle <strong class="text-white">Owner Mode</strong> to update quantities, change availability statuses, or add new parts with images directly in your browser.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" id="owner-toggle-btn" onclick="toggleOwnerMode()"
+                    class="btn-secondary px-4 py-2.5 rounded-lg text-xs inline-flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#ff3b1f]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span id="owner-toggle-label">Enable Owner Mode</span>
+            </button>
+            <button type="button" id="add-part-btn" onclick="openAddPartModal()"
+                    class="hidden btn-primary px-4 py-2.5 rounded-lg text-xs">+ Add New Part</button>
+          </div>
+        </div>
+
+        <!-- KPI Overview Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mt-8" id="avail-kpis"></div>
+      </div>
+    </section>
+
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <!-- Owner Mode Notice -->
+      <div id="owner-banner" class="hidden mb-6 rounded-xl border border-[#ff3b1f]/40 bg-[#ff3b1f]/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="font-display font-bold text-sm uppercase tracking-wider text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#ff3b1f]"></span> Owner Stock Manager Active
+          </div>
+          <p class="text-xs text-gray-300 mt-0.5">All stock edits save instantly in your browser (localStorage) and reflect across Home, Catalog, Product, and Build pages.</p>
+        </div>
+        <button type="button" onclick="confirmResetInventory()" class="px-3.5 py-2 rounded-lg border border-white/20 text-xs font-mono-tech uppercase text-gray-200 hover:bg-white/10 shrink-0">
+          Reset Demo Data
+        </button>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="avail-search" type="text" placeholder="Search by SKU, part name, brand, or bike..."
+                 class="x3-input w-full pl-10 pr-4 py-2.5 rounded-lg text-sm">
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="avail-filters">
+          <button type="button" data-status="" class="filter-chip active px-3.5 py-1.5 rounded-full text-xs font-mono-tech uppercase">All</button>
+          <button type="button" data-status="in-stock" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-mono-tech uppercase">In Stock</button>
+          <button type="button" data-status="low-stock" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-mono-tech uppercase">Low Stock</button>
+          <button type="button" data-status="pre-order" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-mono-tech uppercase">Pre-Order</button>
+          <button type="button" data-status="out-of-stock" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-mono-tech uppercase">Out of Stock</button>
+        </div>
+      </div>
+
+      <!-- Availability Ledger Table -->
+      <div class="x3-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-white/[0.03] border-b border-white/10 text-[11px] font-mono-tech uppercase text-gray-400">
+              <tr>
+                <th class="py-3.5 px-4">Part &amp; Fitment</th>
+                <th class="py-3.5 px-3">SKU</th>
+                <th class="py-3.5 px-3">Status</th>
+                <th class="py-3.5 px-3 min-w-[150px]">Stock Level</th>
+                <th class="py-3.5 px-3">ETA / Warehouse</th>
+                <th class="py-3.5 px-3">Price</th>
+                <th class="py-3.5 px-4 text-right" id="avail-action-th">Action</th>
+              </tr>
+            </thead>
+            <tbody id="avail-tbody" class="divide-y divide-white/6"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add New Part Modal (Owner Mode) -->
+  <div id="add-part-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="drawer-backdrop absolute inset-0" onclick="closeAddPartModal()"></div>
+    <div class="relative z-10 w-full max-w-xl bg-[#13161b] border border-white/15 rounded-2xl p-6 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="font-display font-bold text-xl uppercase text-white">Add New Motorcycle Part</h3>
+        <button type="button" onclick="closeAddPartModal()" class="text-gray-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="submitNewPart(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-gray-400 mb-1">Part Name *</label>
+          <input required id="np-name" type="text" placeholder="e.g. Titanium Shorty Slip-On Muffler" class="x3-input w-full px-3.5 py-2 rounded-lg">
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">SKU *</label>
+          <input required id="np-sku" type="text" placeholder="X3-EXH-901" class="x3-input w-full px-3.5 py-2 rounded-lg font-mono-tech">
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Brand *</label>
+          <input required id="np-brand" type="text" placeholder="AkraSpec" class="x3-input w-full px-3.5 py-2 rounded-lg">
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Category</label>
+          <select id="np-category" class="x3-input w-full px-3 py-2 rounded-lg"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Bike Compatibility</label>
+          <input id="np-bike" type="text" value="Universal" placeholder="Yamaha R15 / R3, Universal" class="x3-input w-full px-3.5 py-2 rounded-lg">
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Price (LKR) *</label>
+          <input required id="np-price" type="number" min="1" placeholder="45000" class="x3-input w-full px-3.5 py-2 rounded-lg font-mono-tech">
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Availability Status</label>
+          <select id="np-status" class="x3-input w-full px-3 py-2 rounded-lg">
+            <option value="in-stock">In Stock</option>
+            <option value="low-stock">Low Stock</option>
+            <option value="pre-order">Pre-Order</option>
+            <option value="out-of-stock">Out of Stock</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Stock Quantity</label>
+          <input id="np-stock" type="number" min="0" value="5" class="x3-input w-full px-3.5 py-2 rounded-lg font-mono-tech">
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">ETA / Note</label>
+          <input id="np-eta" type="text" value="In Warehouse" placeholder="In Warehouse / Jan 30" class="x3-input w-full px-3.5 py-2 rounded-lg">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-gray-400 mb-1">Part Image Preset</label>
+          <select id="np-img-preset" class="x3-input w-full px-3 py-2 rounded-lg">
+            <option value="assets/images/part-exhaust.jpg">Exhaust Studio Image</option>
+            <option value="assets/images/part-brakes.jpg">Brake Caliper &amp; Rotor Image</option>
+            <option value="assets/images/part-suspension.jpg">Suspension Forks Image</option>
+            <option value="assets/images/part-lighting.jpg">LED Headlight Image</option>
+            <option value="assets/images/part-aero.jpg">Carbon Aero Image</option>
+            <option value="assets/images/part-drivetrain.jpg">Gold Chain &amp; Sprocket Image</option>
+            <option value="assets/images/part-controls.jpg">CNC Controls / Mirrors Image</option>
+            <option value="assets/images/part-intake.jpg">Engine &amp; Intake Image</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-gray-400 mb-1">Or Custom Image URL (optional)</label>
+          <input id="np-img-url" type="url" placeholder="https://..." class="x3-input w-full px-3.5 py-2 rounded-lg">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-gray-400 mb-1">Short Description</label>
+          <textarea id="np-desc" rows="2" placeholder="High-performance bolt-on upgrade..." class="x3-input w-full px-3.5 py-2 rounded-lg"></textarea>
+        </div>
+        <div class="sm:col-span-2 flex gap-3 pt-2">
+          <button type="submit" class="btn-primary flex-1 py-2.5 rounded-lg text-xs">Save Part to Inventory</button>
+          <button type="button" onclick="closeAddPartModal()" class="btn-secondary px-5 py-2.5 rounded-lg text-xs">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="x3-footer"></div>
+  <div id="x3-overlays"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    let ownerMode = false;
+    let statusFilter = '';
+
+    function toggleOwnerMode(forceState) {
+      ownerMode = typeof forceState === 'boolean' ? forceState : !ownerMode;
+      document.getElementById('owner-banner').classList.toggle('hidden', !ownerMode);
+      document.getElementById('add-part-btn').classList.toggle('hidden', !ownerMode);
+      document.getElementById('owner-toggle-label').textContent = ownerMode ? 'Exit Owner Mode' : 'Enable Owner Mode';
+      document.getElementById('avail-action-th').textContent = ownerMode ? 'Quick Edit' : 'Action';
+      renderAvailability();
+    }
+
+    function renderAvailability() {
+      const parts = x3GetParts();
+      const inStock = parts.filter(p => p.status === 'in-stock').length;
+      const lowStock = parts.filter(p => p.status === 'low-stock').length;
+      const preOrder = parts.filter(p => p.status === 'pre-order').length;
+      const outStock = parts.filter(p => p.status === 'out-of-stock').length;
+      const totalUnits = parts.reduce((sum, p) => sum + Number(p.stock || 0), 0);
+
+      document.getElementById('avail-kpis').innerHTML = `
+        <div class="x3-card rounded-xl p-4">
+          <div class="text-[11px] font-mono-tech uppercase text-gray-400">Active SKUs</div>
+          <div class="font-display font-bold text-3xl text-white mt-1">${parts.length}</div>
+          <div class="text-[11px] text-gray-500 mt-0.5">${totalUnits} total units</div>
+        </div>
+        <div class="x3-card rounded-xl p-4 border-emerald-500/20">
+          <div class="text-[11px] font-mono-tech uppercase text-emerald-400">In Stock</div>
+          <div class="font-display font-bold text-3xl text-emerald-400 mt-1">${inStock}</div>
+          <div class="text-[11px] text-gray-500 mt-0.5">Ready for pickup</div>
+        </div>
+        <div class="x3-card rounded-xl p-4 border-amber-500/20">
+          <div class="text-[11px] font-mono-tech uppercase text-amber-400">Low Stock</div>
+          <div class="font-display font-bold text-3xl text-amber-400 mt-1">${lowStock}</div>
+          <div class="text-[11px] text-gray-500 mt-0.5">≤ 3 units left</div>
+        </div>
+        <div class="x3-card rounded-xl p-4 border-sky-500/20">
+          <div class="text-[11px] font-mono-tech uppercase text-sky-400">Pre-Order</div>
+          <div class="font-display font-bold text-3xl text-sky-400 mt-1">${preOrder}</div>
+          <div class="text-[11px] text-gray-500 mt-0.5">Incoming batch</div>
+        </div>
+        <div class="x3-card rounded-xl p-4 border-red-500/20">
+          <div class="text-[11px] font-mono-tech uppercase text-red-400">Out of Stock</div>
+          <div class="font-display font-bold text-3xl text-red-400 mt-1">${outStock}</div>
+          <div class="text-[11px] text-gray-500 mt-0.5">Restock pending</div>
+        </div>`;
+
+      const q = document.getElementById('avail-search').value.trim().toLowerCase();
+      const filtered = parts.filter(p => {
+        if (statusFilter && p.status !== statusFilter) return false;
+        if (q) {
+          const hay = `${p.name} ${p.sku} ${p.brand} ${(p.compatibility || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => x3StatusMeta(a.status).rank - x3StatusMeta(b.status).rank);
+
+      document.getElementById('avail-tbody').innerHTML = filtered.map(p => {
+        const meta = x3StatusMeta(p.status);
+        const maxS = Math.max(p.maxStock || 10, p.stock || 1);
+        const pct = p.status === 'out-of-stock' ? 0 : p.status === 'pre-order' ? 15 : Math.min(100, Math.round((p.stock / maxS) * 100));
+
+        return `
+          <tr class="hover:bg-white/[0.025] transition-colors">
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-3">
+                <img src="${x3EscapeHTML(p.image)}" alt="" class="w-12 h-9 rounded-md object-cover bg-black shrink-0 border border-white/10">
+                <div class="min-w-0">
+                  <a href="product.html?id=${encodeURIComponent(p.id)}" class="font-semibold text-white hover:text-[#ff5438] block truncate max-w-[230px]">${x3EscapeHTML(p.name)}</a>
+                  <span class="text-[11px] text-gray-400 block truncate max-w-[230px]">${x3EscapeHTML(p.brand)} · ${x3EscapeHTML((p.compatibility || []).slice(0, 2).join(', '))}</span>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-3 font-mono-tech text-xs text-gray-300 whitespace-nowrap">${x3EscapeHTML(p.sku)}</td>
+            <td class="py-3.5 px-3 whitespace-nowrap">
+              ${ownerMode ? `
+                <select onchange="updatePartField('${p.id}', 'status', this.value)"
+                        class="x3-input px-2 py-1 rounded text-xs font-mono-tech">
+                  <option value="in-stock" ${p.status === 'in-stock' ? 'selected' : ''}>In Stock</option>
+                  <option value="low-stock" ${p.status === 'low-stock' ? 'selected' : ''}>Low Stock</option>
+                  <option value="pre-order" ${p.status === 'pre-order' ? 'selected' : ''}>Pre-Order</option>
+                  <option value="out-of-stock" ${p.status === 'out-of-stock' ? 'selected' : ''}>Out of Stock</option>
+                </select>
+              ` : x3BadgeHTML(p.status, p.stock, false)}
+            </td>
+            <td class="py-3.5 px-3">
+              ${ownerMode ? `
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="adjustStock('${p.id}', -1)" class="w-7 h-7 rounded bg-white/8 hover:bg-white/15 font-mono-tech text-xs">−</button>
+                  <span class="w-8 text-center font-mono-tech text-xs font-bold text-white">${p.stock}</span>
+                  <button type="button" onclick="adjustStock('${p.id}', 1)" class="w-7 h-7 rounded bg-white/8 hover:bg-white/15 font-mono-tech text-xs">+</button>
+                </div>
+              ` : `
+                <div class="w-32">
+                  <div class="flex justify-between text-[11px] font-mono-tech mb-1">
+                    <span style="color:${meta.barColor}">${p.status === 'pre-order' ? 'Pre-order' : `${p.stock} units`}</span>
+                    <span class="text-gray-500">/ ${maxS}</span>
+                  </div>
+                  <div class="stock-bar-track">
+                    <div class="stock-bar-fill" style="width:${pct}%; background:${meta.barColor}"></div>
+                  </div>
+                </div>
+              `}
+            </td>
+            <td class="py-3.5 px-3 text-xs text-gray-300 whitespace-nowrap">${x3EscapeHTML(p.restockEta || 'In Warehouse')}</td>
+            <td class="py-3.5 px-3 font-mono-tech text-xs font-bold text-white whitespace-nowrap x3-price" data-part-id="${x3EscapeHTML(p.id)}">${x3FormatPrice(p)}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              ${ownerMode ? `
+                <button type="button" onclick="deletePart('${p.id}')" class="px-2.5 py-1.5 rounded bg-red-500/12 border border-red-500/30 text-xs text-red-300 hover:bg-red-500/25">Delete</button>
+              ` : (p.status !== 'out-of-stock'
+                ? `<button type="button" onclick="x3AddToCart('${x3EscapeHTML(p.id)}', 1)" class="px-3 py-1.5 rounded bg-[#ff3b1f]/15 border border-[#ff3b1f]/40 text-xs font-display font-semibold uppercase text-[#ff6147] hover:bg-[#ff3b1f] hover:text-white transition-colors">Reserve</button>`
+                : `<button type="button" onclick="x3OpenRestockModal('${x3EscapeHTML(p.id)}')" class="px-3 py-1.5 rounded bg-red-500/10 border border-red-500/30 text-xs font-display font-semibold uppercase text-red-300">Notify</button>`
+              )}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function adjustStock(id, delta) {
+      const parts = x3GetParts();
+      const idx = parts.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      const next = Math.max(0, Number(parts[idx].stock || 0) + delta);
+      parts[idx].stock = next;
+      if (next === 0 && parts[idx].status !== 'pre-order') {
+        parts[idx].status = 'out-of-stock';
+        parts[idx].restockEta = 'Restock Pending';
+      } else if (next > 0 && next <= 3) {
+        parts[idx].status = 'low-stock';
+        parts[idx].restockEta = 'Selling Fast';
+      } else if (next > 3) {
+        parts[idx].status = 'in-stock';
+        parts[idx].restockEta = 'In Warehouse';
+      }
+      x3SaveParts(parts);
+      x3ShowToast(`${parts[idx].sku} stock updated to ${next}`, 'success');
+    }
+
+    function updatePartField(id, field, value) {
+      const parts = x3GetParts();
+      const idx = parts.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      parts[idx][field] = value;
+      if (field === 'status') {
+        if (value === 'out-of-stock') { parts[idx].stock = 0; parts[idx].restockEta = 'TBA / Restocking'; }
+        if (value === 'pre-order') { parts[idx].stock = 0; parts[idx].restockEta = 'Pre-order Batch Open'; }
+        if (value === 'in-stock' && parts[idx].stock < 4) { parts[idx].stock = 5; parts[idx].restockEta = 'In Warehouse'; }
+        if (value === 'low-stock' && (parts[idx].stock === 0 || parts[idx].stock > 3)) { parts[idx].stock = 2; }
+      }
+      x3SaveParts(parts);
+      x3ShowToast(`Updated ${parts[idx].sku} status to ${x3StatusMeta(parts[idx].status).label}`, 'info');
+    }
+
+    function deletePart(id) {
+      if (!confirm('Remove this part from your live catalog?')) return;
+      const parts = x3GetParts().filter(p => p.id !== id);
+      x3SaveParts(parts);
+      x3ShowToast('Part removed from inventory', 'warn');
+    }
+
+    function confirmResetInventory() {
+      if (!confirm('Reset all inventory quantities and items back to default demo data?')) return;
+      x3ResetParts();
+      x3ShowToast('Inventory reset to default catalog', 'success');
+    }
+
+    function openAddPartModal() {
+      const modal = document.getElementById('add-part-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddPartModal() {
+      const modal = document.getElementById('add-part-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitNewPart(e) {
+      e.preventDefault();
+      const name = document.getElementById('np-name').value.trim();
+      const sku = document.getElementById('np-sku').value.trim().toUpperCase();
+      const brand = document.getElementById('np-brand').value.trim();
+      const category = document.getElementById('np-category').value;
+      const bikeRaw = document.getElementById('np-bike').value.trim();
+      const priceLKR = Number(document.getElementById('np-price').value);
+      const status = document.getElementById('np-status').value;
+      const stock = status === 'out-of-stock' || status === 'pre-order' ? 0 : Math.max(0, Number(document.getElementById('np-stock').value));
+      const eta = document.getElementById('np-eta').value.trim() || 'In Warehouse';
+      const imgUrl = document.getElementById('np-img-url').value.trim();
+      const image = imgUrl || document.getElementById('np-img-preset').value;
+      const desc = document.getElementById('np-desc').value.trim() || 'Performance aftermarket upgrade component stocked by PROJECT - X3 AUTOMOTIVE.';
+
+      const newPart = {
+        id: 'x3-custom-' + Date.now(),
+        sku,
+        name,
+        brand,
+        category,
+        priceLKR,
+        priceUSD: Math.max(1, Math.round(priceLKR / 300)),
+        status,
+        stock,
+        maxStock: Math.max(10, stock),
+        restockEta: eta,
+        featured: true,
+        isNew: true,
+        image,
+        compatibility: bikeRaw.split(',').map(s => s.trim()).filter(Boolean),
+        variants: ['Standard Finish'],
+        warranty: '12 Months Warranty',
+        weight: 'See specs',
+        material: 'Performance Grade',
+        shortDesc: desc,
+        description: desc,
+        specs: { 'SKU': sku, 'Category': x3GetCategoryName(category), 'Availability': x3StatusMeta(status).label }
+      };
+
+      const parts = x3GetParts();
+      parts.unshift(newPart);
+      x3SaveParts(parts);
+      closeAddPartModal();
+      e.target.reset();
+      x3ShowToast(`Added "${name}" to live inventory!`, 'success');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      x3InitLayout('availability');
+      const catSel = document.getElementById('np-category');
+      X3_CATEGORIES.forEach(c => {
+        const o = document.createElement('option');
+        o.value = c.id;
+        o.textContent = c.name;
+        catSel.appendChild(o);
+      });
+
+      document.getElementById('avail-search').addEventListener('input', renderAvailability);
+      document.querySelectorAll('#avail-filters .filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#avail-filters .filter-chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          statusFilter = btn.dataset.status;
+          renderAvailability();
+        });
+      });
+
+      if (window.location.hash === '#manager') toggleOwnerMode(true);
+      else renderAvailability();
+
+      window.addEventListener('x3:inventory-updated', renderAvailability);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact &amp; Inquiry — PROJECT - X3 AUTOMOTIVE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { accent: '#ff3b1f' },
+          fontFamily: {
+            display: ['Chakra Petch', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="bg-[#0d0f12] text-[#f4f5f7]">
+  <div id="x3-header"></div>
+
+  <main>
+    <section class="relative bg-[#090a0c] border-b border-white/8 overflow-hidden">
+      <div class="absolute inset-0 bg-tech-grid opacity-35"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <span class="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#ff5438]">Parts Desk &amp; Workshop</span>
+        <h1 class="font-display font-bold text-3xl sm:text-5xl uppercase tracking-wide text-white mt-1.5">Contact &amp; Quote Inquiry</h1>
+        <p class="text-sm sm:text-base text-gray-400 mt-2 max-w-2xl">
+          Confirm part fitment, reserve in-stock units for pickup, or request a special import order. Items from your Inquiry List are attached automatically.
+        </p>
+      </div>
+    </section>
+
+    <section id="inquiry" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Form -->
+      <div class="lg:col-span-7 x3-card rounded-2xl p-6 sm:p-8">
+        <h2 class="font-display font-bold text-2xl uppercase text-white mb-1">Send a Parts Inquiry</h2>
+        <p class="text-xs text-gray-400 mb-6">Average response time: under 20 minutes during workshop hours.</p>
+
+        <!-- Attached Cart Summary -->
+        <div id="contact-cart-summary" class="hidden mb-6 rounded-xl bg-emerald-500/8 border border-emerald-500/25 p-4"></div>
+
+        <form onsubmit="submitInquiryForm(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Your Name *</label>
+            <input required id="ci-name" type="text" placeholder="Kamal Perera" class="x3-input w-full px-3.5 py-2.5 rounded-lg">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Phone / WhatsApp *</label>
+            <input required id="ci-phone" type="tel" placeholder="+94 77 123 4567" class="x3-input w-full px-3.5 py-2.5 rounded-lg font-mono-tech">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Email (optional)</label>
+            <input id="ci-email" type="email" placeholder="you@email.com" class="x3-input w-full px-3.5 py-2.5 rounded-lg">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Motorcycle Model &amp; Year *</label>
+            <input required id="ci-bike" type="text" placeholder="e.g. Kawasaki Ninja 400 (2022)" class="x3-input w-full px-3.5 py-2.5 rounded-lg">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-gray-400 mb-1">Inquiry Type</label>
+            <select id="ci-type" class="x3-input w-full px-3.5 py-2.5 rounded-lg">
+              <option>Stock Check / Hold for Pickup</option>
+              <option>Order &amp; Island-Wide Delivery</option>
+              <option>Special Import / Out-of-Stock Request</option>
+              <option>Workshop Installation Appointment</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-gray-400 mb-1">Parts Needed / Message *</label>
+            <textarea required id="ci-message" rows="4" placeholder="Tell us the part names, SKUs, or modifications you are planning..." class="x3-input w-full px-3.5 py-2.5 rounded-lg"></textarea>
+          </div>
+          <div class="sm:col-span-2 flex flex-wrap gap-3 pt-2">
+            <button type="submit" class="btn-primary flex-1 py-3 px-6 rounded-lg text-sm">Submit Inquiry</button>
+            <button type="button" onclick="sendInquiryWhatsApp()" class="btn-secondary py-3 px-6 rounded-lg text-sm">Send via WhatsApp</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Showroom Cards -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="x3-card rounded-2xl p-6 space-y-4">
+          <h3 class="font-display font-bold text-xl uppercase text-white">Showroom &amp; Parts Desk</h3>
+          <div class="space-y-3 text-sm text-gray-300">
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-lg bg-[#ff3b1f]/15 text-[#ff3b1f] flex items-center justify-center shrink-0">📍</span>
+              <div>
+                <div class="text-white font-semibold">PROJECT - X3 AUTOMOTIVE</div>
+                <div class="text-gray-400 text-xs">No. 48 High Level Road, Nugegoda, Colombo</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-lg bg-[#ff3b1f]/15 text-[#ff3b1f] flex items-center justify-center shrink-0">📞</span>
+              <div>
+                <div class="text-white font-mono-tech">+94 77 000 0000</div>
+                <div class="text-gray-400 text-xs">Call or WhatsApp for instant stock hold</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-lg bg-[#ff3b1f]/15 text-[#ff3b1f] flex items-center justify-center shrink-0">✉️</span>
+              <div>
+                <div class="text-white">sales@projectx3automotive.com</div>
+                <div class="text-gray-400 text-xs">Bulk garage orders &amp; dealer inquiries</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="x3-card rounded-2xl p-6">
+          <h3 class="font-display font-bold text-lg uppercase text-white mb-3">Workshop Hours</h3>
+          <dl class="space-y-2 text-sm">
+            <div class="flex justify-between"><dt class="text-gray-400">Monday – Friday</dt><dd class="font-mono-tech text-white">9:30 AM – 7:00 PM</dd></div>
+            <div class="flex justify-between"><dt class="text-gray-400">Saturday</dt><dd class="font-mono-tech text-white">9:30 AM – 6:00 PM</dd></div>
+            <div class="flex justify-between"><dt class="text-gray-400">Sunday</dt><dd class="font-mono-tech text-[#ff5438]">By Appointment</dd></div>
+          </dl>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-white/10 relative h-52">
+          <img src="assets/images/build-track.jpg" alt="PROJECT - X3 Showroom Garage" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0d0f12] via-[#0d0f12]/35 to-transparent flex items-end p-5">
+            <div>
+              <div class="font-mono-tech text-[10px] uppercase tracking-widest text-emerald-400">Walk-Ins Welcome</div>
+              <div class="font-display font-bold text-lg uppercase text-white">Inspect Parts Live in Store</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="x3-footer"></div>
+  <div id="x3-overlays"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    function renderAttachedCart() {
+      const cart = x3GetCart();
+      const box = document.getElementById('contact-cart-summary');
+      const msg = document.getElementById('ci-message');
+      if (!cart.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="text-xs font-mono-tech uppercase text-emerald-400 mb-1.5">Attached from your Inquiry List (${cart.reduce((s, i) => s + i.qty, 0)} items)</div>
+        <ul class="text-xs text-gray-200 space-y-1">
+          ${cart.map(i => `<li>• ${x3EscapeHTML(i.name)} <span class="font-mono-tech text-gray-400">(${x3EscapeHTML(i.sku)})</span> × ${i.qty}</li>`).join('')}
+        </ul>`;
+      if (!msg.value.trim()) {
+        msg.value = 'Please confirm availability and total price for the attached parts:\n' + cart.map(i => `- ${i.name} (${i.sku}) x${i.qty}`).join('\n');
+      }
+    }
+
+    function submitInquiryForm(e) {
+      e.preventDefault();
+      x3ShowToast('Inquiry submitted! Our parts desk will reply shortly.', 'success');
+      e.target.reset();
+    }
+
+    function sendInquiryWhatsApp() {
+      const name = document.getElementById('ci-name').value.trim() || 'Rider';
+      const bike = document.getElementById('ci-bike').value.trim() || 'Not specified';
+      const type = document.getElementById('ci-type').value;
+      const msg = document.getElementById('ci-message').value.trim() || 'Checking parts availability.';
+      const full = `Hi PROJECT - X3 AUTOMOTIVE!\nName: ${name}\nBike: ${bike}\nType: ${type}\n\n${msg}`;
+      window.open(`https://wa.me/${X3_WHATSAPP_NUMBER}?text=${encodeURIComponent(full)}`, '_blank');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      x3InitLayout('contact');
+      renderAttachedCart();
+      window.addEventListener('x3:cart-updated', renderAttachedCart);
+    });
+  </script>
+</body>
+</html>

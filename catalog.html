@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parts Catalog — PROJECT - X3 AUTOMOTIVE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { accent: '#ff3b1f' },
+          fontFamily: {
+            display: ['Chakra Petch', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="bg-[#0d0f12] text-[#f4f5f7]">
+  <div id="x3-header"></div>
+
+  <main>
+    <!-- Page Header Banner -->
+    <section class="relative bg-[#090a0c] border-b border-white/8 overflow-hidden">
+      <div class="absolute inset-0 bg-tech-grid opacity-35"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-14">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div>
+            <span class="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#ff5438]">Aftermarket &amp; Mod Hardware</span>
+            <h1 class="font-display font-bold text-3xl sm:text-5xl uppercase tracking-wide text-white mt-1.5">Parts Catalog</h1>
+            <p class="text-sm sm:text-base text-gray-400 mt-2 max-w-2xl">
+              Filter by stock availability, motorcycle model, category, or brand. Switch between visual cards and compact availability table view.
+            </p>
+          </div>
+          <a href="availability.html#manager" class="btn-secondary px-4 py-2.5 rounded-lg text-xs inline-flex items-center gap-2 self-start">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Update Stock (Owner)
+          </a>
+        </div>
+
+        <!-- Availability Filter Pills -->
+        <div class="flex flex-wrap gap-2.5 mt-7" id="cat-status-chips"></div>
+      </div>
+    </section>
+
+    <!-- Controls & Results -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <!-- Filter Toolbar -->
+      <div class="x3-card rounded-xl p-4 mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+        <div class="lg:col-span-4 relative">
+          <svg class="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="cat-search" type="text" placeholder="Search part name, SKU, or brand..."
+                 class="x3-input w-full pl-10 pr-4 py-2.5 rounded-lg text-sm">
+        </div>
+        <div class="lg:col-span-2">
+          <select id="cat-category" class="x3-input w-full px-3 py-2.5 rounded-lg text-sm">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <div class="lg:col-span-2">
+          <select id="cat-brand" class="x3-input w-full px-3 py-2.5 rounded-lg text-sm">
+            <option value="">All Brands</option>
+          </select>
+        </div>
+        <div class="lg:col-span-2">
+          <select id="cat-bike" class="x3-input w-full px-3 py-2.5 rounded-lg text-sm">
+            <option value="">All Bike Models</option>
+          </select>
+        </div>
+        <div class="lg:col-span-2 flex items-center gap-2">
+          <select id="cat-sort" class="x3-input flex-1 px-2.5 py-2.5 rounded-lg text-sm">
+            <option value="availability">Sort: Availability</option>
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+            <option value="name">Name: A → Z</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Result Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div class="flex items-center gap-3 text-sm text-gray-400">
+          <span>Showing <strong id="cat-result-count" class="text-white font-mono-tech">0</strong> parts</span>
+          <button type="button" onclick="resetCatalogFilters()" class="text-xs text-[#ff5438] hover:underline font-mono-tech uppercase">Reset Filters</button>
+        </div>
+
+        <div class="flex items-center rounded-lg bg-white/5 border border-white/10 p-1">
+          <button type="button" id="view-grid-btn" onclick="setCatalogView('grid')"
+                  class="px-3 py-1.5 rounded text-xs font-mono-tech uppercase bg-[#ff3b1f] text-white">Grid</button>
+          <button type="button" id="view-table-btn" onclick="setCatalogView('table')"
+                  class="px-3 py-1.5 rounded text-xs font-mono-tech uppercase text-gray-400 hover:text-white">Table</button>
+        </div>
+      </div>
+
+      <!-- Grid Container -->
+      <div id="cat-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+      <!-- Table Container -->
+      <div id="cat-table-wrap" class="hidden x3-card rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-white/[0.03] border-b border-white/10 text-[11px] font-mono-tech uppercase text-gray-400">
+              <tr>
+                <th class="py-3.5 px-4">Part</th>
+                <th class="py-3.5 px-3">SKU</th>
+                <th class="py-3.5 px-3">Category</th>
+                <th class="py-3.5 px-3">Availability</th>
+                <th class="py-3.5 px-3">Qty</th>
+                <th class="py-3.5 px-3">Price</th>
+                <th class="py-3.5 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="cat-table-body" class="divide-y divide-white/6"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="cat-empty" class="hidden text-center py-20 x3-card rounded-2xl">
+        <p class="font-display font-bold text-xl text-white mb-2">No matching parts found</p>
+        <p class="text-sm text-gray-400 mb-5">Try clearing a filter or searching by a different keyword or SKU.</p>
+        <button type="button" onclick="resetCatalogFilters()" class="btn-primary px-5 py-2.5 rounded-lg text-xs">Show All Parts</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="x3-footer"></div>
+  <div id="x3-overlays"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    let catalogView = 'grid';
+    let activeStatus = '';
+
+    function populateCatalogSelects() {
+      const catSel = document.getElementById('cat-category');
+      const brandSel = document.getElementById('cat-brand');
+      const bikeSel = document.getElementById('cat-bike');
+
+      X3_CATEGORIES.forEach(c => {
+        const o = document.createElement('option');
+        o.value = c.id;
+        o.textContent = c.name;
+        catSel.appendChild(o);
+      });
+      X3_BRANDS.forEach(b => {
+        const o = document.createElement('option');
+        o.value = b;
+        o.textContent = b;
+        brandSel.appendChild(o);
+      });
+      X3_BIKE_MODELS.forEach(m => {
+        const o = document.createElement('option');
+        o.value = m;
+        o.textContent = m;
+        bikeSel.appendChild(o);
+      });
+    }
+
+    function readURLParams() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('q')) document.getElementById('cat-search').value = params.get('q');
+      if (params.get('category')) document.getElementById('cat-category').value = params.get('category');
+      if (params.get('brand')) document.getElementById('cat-brand').value = params.get('brand');
+      if (params.get('bike')) document.getElementById('cat-bike').value = params.get('bike');
+      if (params.get('status')) activeStatus = params.get('status');
+    }
+
+    function renderStatusChips(parts) {
+      const counts = {
+        all: parts.length,
+        'in-stock': parts.filter(p => p.status === 'in-stock').length,
+        'low-stock': parts.filter(p => p.status === 'low-stock').length,
+        'pre-order': parts.filter(p => p.status === 'pre-order').length,
+        'out-of-stock': parts.filter(p => p.status === 'out-of-stock').length
+      };
+      const chips = [
+        { val: '', label: 'All Parts', count: counts.all },
+        { val: 'in-stock', label: 'In Stock', count: counts['in-stock'], dot: '#10b981' },
+        { val: 'low-stock', label: 'Low Stock', count: counts['low-stock'], dot: '#f59e0b' },
+        { val: 'pre-order', label: 'Pre-Order', count: counts['pre-order'], dot: '#38bdf8' },
+        { val: 'out-of-stock', label: 'Out of Stock', count: counts['out-of-stock'], dot: '#ef4444' }
+      ];
+      document.getElementById('cat-status-chips').innerHTML = chips.map(c => `
+        <button type="button" onclick="selectStatusChip('${c.val}')"
+                class="filter-chip ${activeStatus === c.val ? 'active' : ''} px-3.5 py-1.5 rounded-full text-xs font-mono-tech uppercase inline-flex items-center gap-2">
+          ${c.dot ? `<span class="w-2 h-2 rounded-full" style="background:${activeStatus === c.val ? '#ffffff' : c.dot}"></span>` : ''}
+          <span>${c.label}</span>
+          <span class="opacity-75">(${c.count})</span>
+        </button>`).join('');
+    }
+
+    function selectStatusChip(val) {
+      activeStatus = val;
+      renderCatalog();
+    }
+
+    function setCatalogView(mode) {
+      catalogView = mode;
+      document.getElementById('view-grid-btn').className = mode === 'grid'
+        ? 'px-3 py-1.5 rounded text-xs font-mono-tech uppercase bg-[#ff3b1f] text-white'
+        : 'px-3 py-1.5 rounded text-xs font-mono-tech uppercase text-gray-400 hover:text-white';
+      document.getElementById('view-table-btn').className = mode === 'table'
+        ? 'px-3 py-1.5 rounded text-xs font-mono-tech uppercase bg-[#ff3b1f] text-white'
+        : 'px-3 py-1.5 rounded text-xs font-mono-tech uppercase text-gray-400 hover:text-white';
+      renderCatalog();
+    }
+
+    function resetCatalogFilters() {
+      document.getElementById('cat-search').value = '';
+      document.getElementById('cat-category').value = '';
+      document.getElementById('cat-brand').value = '';
+      document.getElementById('cat-bike').value = '';
+      document.getElementById('cat-sort').value = 'availability';
+      activeStatus = '';
+      window.history.replaceState({}, '', 'catalog.html');
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const allParts = x3GetParts();
+      renderStatusChips(allParts);
+
+      const q = document.getElementById('cat-search').value.trim().toLowerCase();
+      const cat = document.getElementById('cat-category').value;
+      const brand = document.getElementById('cat-brand').value;
+      const bike = document.getElementById('cat-bike').value;
+      const sort = document.getElementById('cat-sort').value;
+
+      let filtered = allParts.filter(p => {
+        if (activeStatus && p.status !== activeStatus) return false;
+        if (cat && p.category !== cat) return false;
+        if (brand && p.brand !== brand) return false;
+        if (bike && !(p.compatibility || []).includes(bike)) return false;
+        if (q) {
+          const hay = `${p.name} ${p.sku} ${p.brand} ${p.shortDesc} ${x3GetCategoryName(p.category)}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sort === 'availability') return x3StatusMeta(a.status).rank - x3StatusMeta(b.status).rank;
+        if (sort === 'featured') return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
+        if (sort === 'price-asc') return a.priceLKR - b.priceLKR;
+        if (sort === 'price-desc') return b.priceLKR - a.priceLKR;
+        if (sort === 'name') return a.name.localeCompare(b.name);
+        return 0;
+      });
+
+      document.getElementById('cat-result-count').textContent = filtered.length;
+      const grid = document.getElementById('cat-grid');
+      const tableWrap = document.getElementById('cat-table-wrap');
+      const empty = document.getElementById('cat-empty');
+
+      if (!filtered.length) {
+        grid.classList.add('hidden');
+        tableWrap.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      if (catalogView === 'grid') {
+        tableWrap.classList.add('hidden');
+        grid.classList.remove('hidden');
+        grid.innerHTML = filtered.map(x3ProductCardHTML).join('');
+      } else {
+        grid.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+        document.getElementById('cat-table-body').innerHTML = filtered.map(p => `
+          <tr class="hover:bg-white/[0.03] transition-colors">
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-3">
+                <img src="${x3EscapeHTML(p.image)}" alt="" class="w-12 h-9 rounded object-cover bg-black shrink-0">
+                <div class="min-w-0">
+                  <a href="product.html?id=${encodeURIComponent(p.id)}" class="font-semibold text-white hover:text-[#ff5438] block truncate max-w-[240px]">${x3EscapeHTML(p.name)}</a>
+                  <span class="text-[11px] text-gray-400">${x3EscapeHTML(p.brand)}</span>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-3 font-mono-tech text-xs text-gray-300">${x3EscapeHTML(p.sku)}</td>
+            <td class="py-3 px-3 text-xs text-gray-400">${x3EscapeHTML(x3GetCategoryName(p.category))}</td>
+            <td class="py-3 px-3">${x3BadgeHTML(p.status, p.stock, false)}</td>
+            <td class="py-3 px-3 font-mono-tech text-xs text-white">${p.status === 'pre-order' ? 'ETA' : p.stock}</td>
+            <td class="py-3 px-3 font-mono-tech text-xs font-bold text-white x3-price" data-part-id="${x3EscapeHTML(p.id)}">${x3FormatPrice(p)}</td>
+            <td class="py-3 px-4 text-right">
+              ${p.status !== 'out-of-stock'
+                ? `<button type="button" onclick="x3AddToCart('${x3EscapeHTML(p.id)}', 1)" class="px-3 py-1.5 rounded bg-[#ff3b1f]/15 border border-[#ff3b1f]/40 text-xs font-display font-semibold uppercase text-[#ff6147] hover:bg-[#ff3b1f] hover:text-white transition-colors">Inquire</button>`
+                : `<button type="button" onclick="x3OpenRestockModal('${x3EscapeHTML(p.id)}')" class="px-3 py-1.5 rounded bg-red-500/10 border border-red-500/30 text-xs font-display font-semibold uppercase text-red-300">Notify</button>`}
+            </td>
+          </tr>`).join('');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      x3InitLayout('catalog');
+      populateCatalogSelects();
+      readURLParams();
+      renderCatalog();
+
+      ['cat-search', 'cat-category', 'cat-brand', 'cat-bike', 'cat-sort'].forEach(id => {
+        document.getElementById(id).addEventListener(id === 'cat-search' ? 'input' : 'change', renderCatalog);
+      });
+      window.addEventListener('x3:inventory-updated', renderCatalog);
+    });
+  </script>
+</body>
+</html>

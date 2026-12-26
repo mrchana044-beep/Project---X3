@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signature Builds — PROJECT - X3 AUTOMOTIVE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { accent: '#ff3b1f' },
+          fontFamily: {
+            display: ['Chakra Petch', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="bg-[#0d0f12] text-[#f4f5f7]">
+  <div id="x3-header"></div>
+
+  <main>
+    <section class="relative bg-[#090a0c] border-b border-white/8 overflow-hidden">
+      <div class="absolute inset-0 bg-tech-grid opacity-35"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <span class="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#ff5438]">Modification Gallery</span>
+        <h1 class="font-display font-bold text-3xl sm:text-5xl uppercase tracking-wide text-white mt-1.5">Signature Builds</h1>
+        <p class="text-sm sm:text-base text-gray-400 mt-2 max-w-2xl">
+          Custom track and street motorcycle builds assembled using stocked PROJECT - X3 aftermarket hardware. Check live availability for every part installed on each bike.
+        </p>
+      </div>
+    </section>
+
+    <section id="builds-container" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-16"></section>
+  </main>
+
+  <div id="x3-footer"></div>
+  <div id="x3-overlays"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    function addBuildParts(buildId) {
+      const build = X3_BUILDS.find(b => b.id === buildId);
+      if (!build) return;
+      const parts = x3GetParts();
+      let added = 0;
+      build.partIds.forEach(pid => {
+        const p = parts.find(item => item.id === pid);
+        if (p && p.status !== 'out-of-stock') {
+          x3AddToCart(p.id, 1);
+          added++;
+        }
+      });
+      if (added > 0) x3ToggleCartDrawer(true);
+    }
+
+    function renderBuilds() {
+      const parts = x3GetParts();
+      document.getElementById('builds-container').innerHTML = X3_BUILDS.map(b => {
+        const installed = b.partIds.map(id => parts.find(p => p.id === id)).filter(Boolean);
+        const readyCount = installed.filter(p => p.status === 'in-stock' || p.status === 'low-stock').length;
+
+        return `
+          <article id="${b.id}" class="x3-card rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            <div class="lg:col-span-6 relative min-h-[300px]">
+              <img src="${b.image}" alt="${x3EscapeHTML(b.title)}" class="w-full h-full object-cover">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#0d0f12] via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-[#101217]/80"></div>
+              <div class="absolute top-4 left-4 flex gap-2">
+                <span class="px-3 py-1 rounded-full bg-[#ff3b1f] text-white font-mono-tech text-[10px] font-semibold uppercase">${x3EscapeHTML(b.tag)}</span>
+                <span class="px-3 py-1 rounded-full bg-black/75 border border-white/15 font-mono-tech text-[10px] text-emerald-400 backdrop-blur-sm">${readyCount}/${installed.length} parts ready</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-mono-tech uppercase tracking-wider text-gray-400 mb-1">Owner / Crew: ${x3EscapeHTML(b.owner)}</div>
+                <h2 class="font-display font-bold text-2xl sm:text-3xl uppercase text-white mb-3">${x3EscapeHTML(b.title)}</h2>
+                <p class="text-sm text-gray-300 leading-relaxed mb-5">${x3EscapeHTML(b.summary)}</p>
+
+                <div class="grid grid-cols-3 gap-3 mb-6">
+                  <div class="rounded-lg bg-white/[0.04] border border-white/8 p-3 text-center">
+                    <div class="text-[10px] font-mono-tech uppercase text-gray-400">Weight</div>
+                    <div class="font-display font-bold text-lg text-emerald-400">${b.stats.weight}</div>
+                  </div>
+                  <div class="rounded-lg bg-white/[0.04] border border-white/8 p-3 text-center">
+                    <div class="text-[10px] font-mono-tech uppercase text-gray-400">Gain</div>
+                    <div class="font-display font-bold text-lg text-[#ff5438]">${b.stats.power}</div>
+                  </div>
+                  <div class="rounded-lg bg-white/[0.04] border border-white/8 p-3 text-center">
+                    <div class="text-[10px] font-mono-tech uppercase text-gray-400">Build Time</div>
+                    <div class="font-display font-bold text-lg text-white">${b.stats.buildTime}</div>
+                  </div>
+                </div>
+
+                <div class="text-xs font-mono-tech uppercase tracking-wider text-gray-400 mb-2.5">Build Parts Breakdown (Live Availability)</div>
+                <div class="divide-y divide-white/8 border border-white/8 rounded-xl overflow-hidden mb-6">
+                  ${installed.map(p => `
+                    <div class="px-3.5 py-2.5 bg-white/[0.02] flex items-center justify-between gap-3">
+                      <a href="product.html?id=${encodeURIComponent(p.id)}" class="text-xs sm:text-sm font-medium text-white hover:text-[#ff5438] truncate">${x3EscapeHTML(p.name)}</a>
+                      <div class="flex items-center gap-2.5 shrink-0">
+                        ${x3BadgeHTML(p.status, p.stock, false)}
+                        <span class="hidden sm:inline font-mono-tech text-xs text-gray-300 x3-price" data-part-id="${p.id}">${x3FormatPrice(p)}</span>
+                      </div>
+                    </div>`).join('')}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-3">
+                <button type="button" onclick="addBuildParts('${b.id}')" class="btn-primary px-5 py-3 rounded-lg text-xs">Add Available Parts to Inquiry</button>
+                <a href="contact.html#inquiry" class="btn-secondary px-5 py-3 rounded-lg text-xs">Request Custom Build Quote</a>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      x3InitLayout('builds');
+      renderBuilds();
+      window.addEventListener('x3:inventory-updated', renderBuilds);
+    });
+  </script>
+</body>
+</html>

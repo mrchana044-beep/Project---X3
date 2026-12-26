@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROJECT - X3 | AUTOMOTIVE — Motorcycle Aftermarket &amp; Modification Parts</title>
+  <meta name="description" content="PROJECT - X3 AUTOMOTIVE supplies performance motorcycle aftermarket spare parts and modification components with live stock availability.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent: '#ff3b1f',
+            surface: '#14171c',
+            canvas: '#0d0f12'
+          },
+          fontFamily: {
+            display: ['Chakra Petch', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="bg-[#0d0f12] text-[#f4f5f7]">
+  <div id="x3-header"></div>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="relative min-h-[82vh] sm:min-h-[86vh] flex items-center overflow-hidden bg-[#090a0c]">
+      <img src="assets/images/hero-bike.jpg" alt="PROJECT - X3 Custom Carbon Sportbike"
+           class="absolute inset-0 w-full h-full object-cover object-right md:object-center scale-[1.02]">
+      <div class="hero-overlay absolute inset-0"></div>
+
+      <!-- Subtle grid corner accent -->
+      <div class="absolute inset-0 bg-tech-grid opacity-30 pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 py-20 lg:py-24">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/12 backdrop-blur-sm mb-6">
+            <span class="w-2 h-2 rounded-full bg-[#ff3b1f] animate-pulse"></span>
+            <span class="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-gray-200">Live Stock · Aftermarket &amp; Performance</span>
+          </div>
+
+          <h1 class="leading-none mb-5">
+            <span class="block font-display font-bold text-5xl sm:text-6xl lg:text-7xl tracking-[0.06em] text-white uppercase">
+              PROJECT <span class="text-[#ff3b1f]">-</span> X3
+            </span>
+            <span class="block font-sans font-semibold text-sm sm:text-base tracking-[0.55em] text-gray-300 uppercase mt-2.5 pl-1">
+              AUTOMOTIVE
+            </span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-gray-300 leading-relaxed max-w-xl mb-8">
+            Precision motorcycle aftermarket spare parts &amp; modification hardware. Check real-time stock availability across exhausts, radial brakes, suspension, forged carbon aero, and CNC cockpit upgrades.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5 mb-10">
+            <a href="catalog.html" class="btn-primary px-7 py-3.5 rounded-lg text-sm inline-flex items-center gap-2">
+              Browse Parts Catalog
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a href="availability.html" class="btn-secondary px-6 py-3.5 rounded-lg text-sm inline-flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Check Live Availability
+            </a>
+          </div>
+
+          <!-- Quick Availability Metrics -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-lg pt-6 border-t border-white/10">
+            <div>
+              <div id="hero-stat-instock" class="font-display font-bold text-2xl sm:text-3xl text-emerald-400">0</div>
+              <div class="text-[11px] font-mono-tech uppercase tracking-wider text-gray-400 mt-0.5">In Stock Ready</div>
+            </div>
+            <div>
+              <div id="hero-stat-low" class="font-display font-bold text-2xl sm:text-3xl text-amber-400">0</div>
+              <div class="text-[11px] font-mono-tech uppercase tracking-wider text-gray-400 mt-0.5">Low Stock</div>
+            </div>
+            <div>
+              <div id="hero-stat-total" class="font-display font-bold text-2xl sm:text-3xl text-white">0</div>
+              <div class="text-[11px] font-mono-tech uppercase tracking-wider text-gray-400 mt-0.5">Active SKUs</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BRAND TICKER -->
+    <div class="bg-[#090a0c] border-y border-white/8 overflow-hidden py-3.5">
+      <div class="ticker-track font-display font-bold text-xs sm:text-sm tracking-[0.26em] uppercase text-gray-500">
+        <div class="flex items-center gap-12 pr-12">
+          <span>AkraSpec</span><span class="text-[#ff3b1f]">◆</span>
+          <span>Brembo</span><span class="text-[#ff3b1f]">◆</span>
+          <span>Öhlins</span><span class="text-[#ff3b1f]">◆</span>
+          <span>Rizoma</span><span class="text-[#ff3b1f]">◆</span>
+          <span>DID Racing</span><span class="text-[#ff3b1f]">◆</span>
+          <span>Puig Aero</span><span class="text-[#ff3b1f]">◆</span>
+          <span>Gilles Tooling</span><span class="text-[#ff3b1f]">◆</span>
+          <span>K&amp;N Pro</span><span class="text-[#ff3b1f]">◆</span>
+          <span>X3 Forged</span><span class="text-[#ff3b1f]">◆</span>
+        </div>
+        <div class="flex items-center gap-12 pr-12" aria-hidden="true">
+          <span>AkraSpec</span><span class="text-[#ff3b1f]">◆</span>
+          <span>Brembo</span><span class="text-[#ff3b1f]">◆</span>
+          <span>Öhlins</span><span class="text-[#ff3b1f]">◆</span>
+          <span>Rizoma</span><span class="text-[#ff3b1f]">◆</span>
+          <span>DID Racing</span><span class="text-[#ff3b1f]">◆</span>
+          <span>Puig Aero</span><span class="text-[#ff3b1f]">◆</span>
+          <span>Gilles Tooling</span><span class="text-[#ff3b1f]">◆</span>
+          <span>K&amp;N Pro</span><span class="text-[#ff3b1f]">◆</span>
+          <span>X3 Forged</span><span class="text-[#ff3b1f]">◆</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK BIKE / AVAILABILITY FINDER -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 -mt-6 relative z-20 pt-12">
+      <div class="x3-card rounded-2xl p-5 sm:p-6 bg-[#12151a]">
+        <div class="flex flex-col lg:flex-row lg:items-end gap-4">
+          <div class="flex-1">
+            <label for="home-search" class="block font-mono-tech text-[11px] uppercase tracking-widest text-gray-400 mb-1.5">Search Part or SKU</label>
+            <input id="home-search" type="text" placeholder="e.g. Titanium exhaust, X3-BRK-204, LED headlight..."
+                   class="x3-input w-full px-4 py-2.5 rounded-lg text-sm">
+          </div>
+          <div class="w-full lg:w-56">
+            <label for="home-bike" class="block font-mono-tech text-[11px] uppercase tracking-widest text-gray-400 mb-1.5">Bike Compatibility</label>
+            <select id="home-bike" class="x3-input w-full px-3.5 py-2.5 rounded-lg text-sm">
+              <option value="">All Motorcycles</option>
+            </select>
+          </div>
+          <div class="w-full lg:w-48">
+            <label for="home-status" class="block font-mono-tech text-[11px] uppercase tracking-widest text-gray-400 mb-1.5">Stock Status</label>
+            <select id="home-status" class="x3-input w-full px-3.5 py-2.5 rounded-lg text-sm">
+              <option value="">Any Availability</option>
+              <option value="in-stock">In Stock Only</option>
+              <option value="low-stock">Low Stock</option>
+              <option value="pre-order">Pre-Order</option>
+            </select>
+          </div>
+          <button type="button" onclick="homeSubmitFinder()" class="btn-primary px-6 py-2.5 rounded-lg text-sm h-[42px] shrink-0">
+            Find Parts
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORIES GRID -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 reveal">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#ff5438]">Performance Catalog</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl uppercase tracking-wide text-white mt-1">Shop by Category</h2>
+        </div>
+        <a href="catalog.html" class="text-sm font-display font-semibold uppercase tracking-wider text-gray-300 hover:text-[#ff5438] inline-flex items-center gap-1.5">
+          View All Parts →
+        </a>
+      </div>
+
+      <div id="home-categories" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- FEATURED PARTS WITH LIVE AVAILABILITY -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 reveal">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#ff5438]">Warehouse Highlights</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl uppercase tracking-wide text-white mt-1">Featured &amp; Trending Parts</h2>
+        </div>
+        <div class="flex flex-wrap gap-2" id="home-featured-tabs">
+          <button type="button" data-filter="all" class="filter-chip active px-3.5 py-1.5 rounded-full text-xs font-mono-tech uppercase">All</button>
+          <button type="button" data-filter="in-stock" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-mono-tech uppercase">In Stock</button>
+          <button type="button" data-filter="low-stock" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-mono-tech uppercase">Low Stock</button>
+          <button type="button" data-filter="new" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-mono-tech uppercase">New Arrivals</button>
+        </div>
+      </div>
+
+      <div id="home-featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- LIVE AVAILABILITY CALLOUT STRIP -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 reveal">
+      <div class="rounded-2xl overflow-hidden border border-white/10 bg-carbon-pattern grid grid-cols-1 lg:grid-cols-12">
+        <div class="lg:col-span-7 p-7 sm:p-10 lg:p-12 flex flex-col justify-center">
+          <span class="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.2em] text-emerald-400 mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Real-Time Stock Board
+          </span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl uppercase text-white leading-tight mb-4">
+            Know What's On Our Shelf Before You Ride In
+          </h2>
+          <p class="text-sm sm:text-base text-gray-300 leading-relaxed mb-7 max-w-xl">
+            Every SKU displays its exact stock status, unit count, bike fitment, and restock ETA. Shop owners can even update inventory live in Owner Mode right from the browser.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="availability.html" class="btn-primary px-6 py-3 rounded-lg text-sm">Open Live Stock Board</a>
+            <a href="availability.html#manager" class="btn-secondary px-6 py-3 rounded-lg text-sm">Manage Stock (Owner)</a>
+          </div>
+        </div>
+        <div class="lg:col-span-5 relative min-h-[260px]">
+          <img src="assets/images/workshop.jpg" alt="PROJECT - X3 Workshop" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-r from-[#0e1014] via-transparent to-transparent hidden lg:block"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED BUILDS -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 reveal">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#ff5438]">Garage Showcase</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl uppercase tracking-wide text-white mt-1">Signature Builds</h2>
+        </div>
+        <a href="builds.html" class="text-sm font-display font-semibold uppercase tracking-wider text-gray-300 hover:text-[#ff5438]">
+          Explore All Builds →
+        </a>
+      </div>
+
+      <div id="home-builds" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- WHY PROJECT - X3 -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 reveal">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="x3-card rounded-xl p-6">
+          <div class="w-10 h-10 rounded-lg bg-[#ff3b1f]/15 border border-[#ff3b1f]/35 flex items-center justify-center text-[#ff3b1f] mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h3 class="font-display font-bold text-lg uppercase text-white mb-1.5">Verified Stock</h3>
+          <p class="text-sm text-gray-400">Live inventory indicators so you never waste a call or trip on sold-out parts.</p>
+        </div>
+        <div class="x3-card rounded-xl p-6">
+          <div class="w-10 h-10 rounded-lg bg-[#ff3b1f]/15 border border-[#ff3b1f]/35 flex items-center justify-center text-[#ff3b1f] mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5 3.8 9.7 9 11 5.2-1.3 9-6 9-11V7l-9-5z"/></svg>
+          </div>
+          <h3 class="font-display font-bold text-lg uppercase text-white mb-1.5">100% Authentic</h3>
+          <p class="text-sm text-gray-400">Genuine aftermarket brands &amp; QC-inspected X3 Forged components with warranty.</p>
+        </div>
+        <div class="x3-card rounded-xl p-6">
+          <div class="w-10 h-10 rounded-lg bg-[#ff3b1f]/15 border border-[#ff3b1f]/35 flex items-center justify-center text-[#ff3b1f] mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <h3 class="font-display font-bold text-lg uppercase text-white mb-1.5">Fast Dispatch</h3>
+          <p class="text-sm text-gray-400">Same-day pickup or shockproof island-wide courier dispatch within 24 hours.</p>
+        </div>
+        <div class="x3-card rounded-xl p-6">
+          <div class="w-10 h-10 rounded-lg bg-[#ff3b1f]/15 border border-[#ff3b1f]/35 flex items-center justify-center text-[#ff3b1f] mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+          </div>
+          <h3 class="font-display font-bold text-lg uppercase text-white mb-1.5">Workshop Fitment</h3>
+          <p class="text-sm text-gray-400">Expert installation, exhaust fitting, suspension sag setup, and electrical wiring.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESTOCK NEWSLETTER CTA -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 reveal">
+      <div class="rounded-2xl border border-[#ff3b1f]/30 bg-gradient-to-br from-[#1b1212] via-[#12141a] to-[#0d0f12] p-8 sm:p-10 text-center">
+        <span class="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#ff5438]">Drop &amp; Restock Alerts</span>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl uppercase text-white mt-2 mb-3">
+          Get First Access to New Shipments
+        </h2>
+        <p class="text-sm text-gray-400 max-w-lg mx-auto mb-6">
+          Leave your WhatsApp number or email to receive instant notifications when high-demand exhausts, Brembo hardware, and carbon kits land in stock.
+        </p>
+        <form onsubmit="homeSubscribe(event)" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+          <input required id="home-sub-input" type="text" placeholder="WhatsApp number or email address"
+                 class="x3-input flex-1 px-4 py-3 rounded-lg text-sm">
+          <button type="submit" class="btn-primary px-6 py-3 rounded-lg text-sm shrink-0">Join Alerts</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="x3-footer"></div>
+  <div id="x3-overlays"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    let homeFilter = 'all';
+
+    function renderHome() {
+      const parts = x3GetParts();
+      const inStock = parts.filter(p => p.status === 'in-stock').length;
+      const lowStock = parts.filter(p => p.status === 'low-stock').length;
+
+      document.getElementById('hero-stat-instock').textContent = inStock;
+      document.getElementById('hero-stat-low').textContent = lowStock;
+      document.getElementById('hero-stat-total').textContent = parts.length;
+
+      // Bike dropdown
+      const bikeSel = document.getElementById('home-bike');
+      if (bikeSel.options.length <= 1) {
+        X3_BIKE_MODELS.forEach(model => {
+          const opt = document.createElement('option');
+          opt.value = model;
+          opt.textContent = model;
+          bikeSel.appendChild(opt);
+        });
+      }
+
+      // Categories
+      const catEl = document.getElementById('home-categories');
+      catEl.innerHTML = X3_CATEGORIES.map(cat => {
+        const catParts = parts.filter(p => p.category === cat.id);
+        const ready = catParts.filter(p => p.status === 'in-stock' || p.status === 'low-stock').length;
+        return `
+          <a href="catalog.html?category=${cat.id}" class="x3-card x3-card-lift rounded-xl overflow-hidden group block">
+            <div class="relative img-frame-4x3">
+              <img src="${cat.image}" alt="${x3EscapeHTML(cat.name)}" loading="lazy" class="w-full h-full object-cover zoom-img">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#0d0f12] via-[#0d0f12]/35 to-transparent"></div>
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/70 border border-white/12 font-mono-tech text-[10px] text-emerald-400 backdrop-blur-sm">
+                ${ready}/${catParts.length} ready
+              </div>
+              <div class="absolute bottom-3 left-4 right-4">
+                <h3 class="font-display font-bold text-lg uppercase text-white group-hover:text-[#ff5438] transition-colors">${x3EscapeHTML(cat.name)}</h3>
+                <p class="text-xs text-gray-300 line-clamp-1 mt-0.5">${x3EscapeHTML(cat.shortDesc)}</p>
+              </div>
+            </div>
+          </a>`;
+      }).join('');
+
+      // Featured Grid
+      renderHomeFeatured(parts);
+
+      // Builds
+      const buildEl = document.getElementById('home-builds');
+      buildEl.innerHTML = X3_BUILDS.map(b => {
+        const bParts = b.partIds.map(id => parts.find(p => p.id === id)).filter(Boolean);
+        const availCount = bParts.filter(p => p.status === 'in-stock' || p.status === 'low-stock').length;
+        return `
+          <a href="builds.html#${b.id}" class="x3-card rounded-2xl overflow-hidden group block">
+            <div class="relative img-frame-4x3">
+              <img src="${b.image}" alt="${x3EscapeHTML(b.title)}" loading="lazy" class="w-full h-full object-cover zoom-img">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#0d0f12] via-[#0d0f12]/30 to-transparent"></div>
+              <div class="absolute top-4 left-4 flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-[#ff3b1f] text-white font-mono-tech text-[10px] font-semibold uppercase tracking-wider">${x3EscapeHTML(b.tag)}</span>
+                <span class="px-3 py-1 rounded-full bg-black/70 border border-white/15 font-mono-tech text-[10px] text-emerald-400 backdrop-blur-sm">${availCount}/${bParts.length} parts in stock</span>
+              </div>
+              <div class="absolute bottom-5 left-5 right-5">
+                <h3 class="font-display font-bold text-2xl uppercase text-white group-hover:text-[#ff5438] transition-colors">${x3EscapeHTML(b.title)}</h3>
+                <p class="text-sm text-gray-300 mt-1 line-clamp-2">${x3EscapeHTML(b.summary)}</p>
+              </div>
+            </div>
+          </a>`;
+      }).join('');
+    }
+
+    function renderHomeFeatured(parts) {
+      let list = parts.filter(p => p.featured);
+      if (homeFilter === 'in-stock') list = parts.filter(p => p.status === 'in-stock');
+      else if (homeFilter === 'low-stock') list = parts.filter(p => p.status === 'low-stock');
+      else if (homeFilter === 'new') list = parts.filter(p => p.isNew);
+      document.getElementById('home-featured-grid').innerHTML = list.slice(0, 8).map(x3ProductCardHTML).join('');
+    }
+
+    function homeSubmitFinder() {
+      const q = document.getElementById('home-search').value.trim();
+      const bike = document.getElementById('home-bike').value;
+      const status = document.getElementById('home-status').value;
+      const params = new URLSearchParams();
+      if (q) params.set('q', q);
+      if (bike) params.set('bike', bike);
+      if (status) params.set('status', status);
+      window.location.href = `catalog.html${params.toString() ? '?' + params.toString() : ''}`;
+    }
+
+    function homeSubscribe(e) {
+      e.preventDefault();
+      const inp = document.getElementById('home-sub-input');
+      if (!inp.value.trim()) return;
+      x3SaveRestockAlert('newsletter', inp.value.trim());
+      inp.value = '';
+      x3ShowToast('Subscribed to PROJECT - X3 restock & drop alerts!', 'success');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      x3InitLayout('home');
+      renderHome();
+
+      document.querySelectorAll('#home-featured-tabs .filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#home-featured-tabs .filter-chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          homeFilter = btn.dataset.filter;
+          renderHomeFeatured(x3GetParts());
+        });
+      });
+
+      document.getElementById('home-search').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') homeSubmitFinder();
+      });
+
+      window.addEventListener('x3:inventory-updated', renderHome);
+    });
+  </script>
+</body>
+</html>

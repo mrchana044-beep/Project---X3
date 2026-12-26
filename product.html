@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Part Details — PROJECT - X3 AUTOMOTIVE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { accent: '#ff3b1f' },
+          fontFamily: {
+            display: ['Chakra Petch', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="bg-[#0d0f12] text-[#f4f5f7]">
+  <div id="x3-header"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+    <!-- Breadcrumb -->
+    <nav id="pd-breadcrumb" class="text-xs font-mono-tech text-gray-400 mb-6 flex flex-wrap items-center gap-2"></nav>
+
+    <!-- Main Product Layout -->
+    <div id="pd-content"></div>
+
+    <!-- Related Parts -->
+    <section class="pt-16 mt-16 border-t border-white/8">
+      <div class="flex items-end justify-between mb-8">
+        <div>
+          <span class="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#ff5438]">Complete the Build</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl uppercase text-white mt-1">Related Parts</h2>
+        </div>
+        <a href="catalog.html" class="text-xs font-display font-semibold uppercase tracking-wider text-gray-300 hover:text-[#ff5438]">Full Catalog →</a>
+      </div>
+      <div id="pd-related" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+  </main>
+
+  <div id="x3-footer"></div>
+  <div id="x3-overlays"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    let selectedVariant = '';
+    let selectedQty = 1;
+    let currentPartId = '';
+
+    function renderProductPage() {
+      const params = new URLSearchParams(window.location.search);
+      const parts = x3GetParts();
+      const part = parts.find(p => p.id === params.get('id')) || parts[0];
+      currentPartId = part.id;
+      document.title = `${part.name} — PROJECT - X3 AUTOMOTIVE`;
+
+      if (!selectedVariant || !(part.variants || []).includes(selectedVariant)) {
+        selectedVariant = (part.variants && part.variants[0]) || 'Standard';
+      }
+
+      const meta = x3StatusMeta(part.status);
+      const maxS = Math.max(part.maxStock || 10, part.stock || 1);
+      const pct = part.status === 'out-of-stock' ? 0 : part.status === 'pre-order' ? 18 : Math.min(100, Math.round((part.stock / maxS) * 100));
+      const canReserve = part.status !== 'out-of-stock';
+
+      const waMsg = `Hi PROJECT - X3 AUTOMOTIVE! I would like to ${part.status === 'pre-order' ? 'pre-order' : 'reserve / inquire about'}: ${part.name} (SKU: ${part.sku}) | Variant: ${selectedVariant} | Qty: ${selectedQty}`;
+
+      document.getElementById('pd-breadcrumb').innerHTML = `
+        <a href="index.html" class="hover:text-white">Home</a><span>/</span>
+        <a href="catalog.html" class="hover:text-white">Catalog</a><span>/</span>
+        <a href="catalog.html?category=${part.category}" class="hover:text-white">${x3EscapeHTML(x3GetCategoryName(part.category))}</a><span>/</span>
+        <span class="text-[#ff5438]">${x3EscapeHTML(part.sku)}</span>`;
+
+      document.getElementById('pd-content').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          <!-- Image Panel -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-[#101216] img-frame-4x3">
+              <img src="${x3EscapeHTML(part.image)}" alt="${x3EscapeHTML(part.name)}" class="w-full h-full object-cover">
+              <div class="absolute top-4 left-4 flex items-center gap-2">
+                ${x3BadgeHTML(part.status, part.stock, true)}
+                ${part.isNew ? '<span class="px-2.5 py-1 rounded-full bg-[#ff3b1f] text-white font-mono-tech text-[10px] font-semibold uppercase">New</span>' : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="x3-card rounded-xl p-3">
+                <div class="text-[10px] font-mono-tech uppercase text-gray-400">Weight</div>
+                <div class="font-display font-bold text-sm text-white mt-0.5">${x3EscapeHTML(part.weight || 'N/A')}</div>
+              </div>
+              <div class="x3-card rounded-xl p-3">
+                <div class="text-[10px] font-mono-tech uppercase text-gray-400">Warranty</div>
+                <div class="font-display font-bold text-sm text-white mt-0.5">${x3EscapeHTML((part.warranty || '12 Months').split(' ').slice(0,2).join(' '))}</div>
+              </div>
+              <div class="x3-card rounded-xl p-3">
+                <div class="text-[10px] font-mono-tech uppercase text-gray-400">SKU</div>
+                <div class="font-mono-tech font-bold text-xs text-[#ff5438] mt-1">${x3EscapeHTML(part.sku)}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Info Panel -->
+          <div class="lg:col-span-6 flex flex-col">
+            <div class="flex items-center gap-2 text-xs font-mono-tech uppercase tracking-widest text-[#ff5438] mb-2">
+              <span>${x3EscapeHTML(part.brand)}</span>
+              <span class="text-white/25">•</span>
+              <span class="text-gray-400">${x3EscapeHTML(x3GetCategoryName(part.category))}</span>
+            </div>
+
+            <h1 class="font-display font-bold text-2xl sm:text-4xl uppercase text-white leading-tight mb-3">${x3EscapeHTML(part.name)}</h1>
+
+            <div class="flex items-baseline gap-4 mb-5">
+              <span class="font-mono-tech font-bold text-3xl text-white x3-price" data-part-id="${x3EscapeHTML(part.id)}">${x3FormatPrice(part)}</span>
+              <span class="text-xs font-mono-tech text-gray-400">Tax incl. · Install available</span>
+            </div>
+
+            <!-- Live Stock Indicator Card -->
+            <div class="x3-card rounded-xl p-4 mb-6">
+              <div class="flex items-center justify-between gap-3 mb-2">
+                <div class="flex items-center gap-2">
+                  ${x3BadgeHTML(part.status, part.stock, false)}
+                  <span class="text-xs font-mono-tech text-white">
+                    ${part.status === 'out-of-stock' ? 'Currently 0 units on shelf' : part.status === 'pre-order' ? 'Open for shipment reservation' : `${part.stock} units available now`}
+                  </span>
+                </div>
+                <span class="text-[11px] font-mono-tech text-gray-400">${x3EscapeHTML(part.restockEta || 'In Warehouse')}</span>
+              </div>
+              <div class="stock-bar-track">
+                <div class="stock-bar-fill" style="width:${pct}%; background:${meta.barColor}"></div>
+              </div>
+            </div>
+
+            <p class="text-sm sm:text-base text-gray-300 leading-relaxed mb-6">${x3EscapeHTML(part.description)}</p>
+
+            <!-- Variant Selector -->
+            <div class="mb-6">
+              <label class="block text-xs font-mono-tech uppercase tracking-wider text-gray-400 mb-2">Finish / Option</label>
+              <div class="flex flex-wrap gap-2">
+                ${(part.variants || ['Standard']).map(v => `
+                  <button type="button" onclick="selectVariant('${x3EscapeHTML(v).replace(/'/g, "\\'")}')"
+                          class="px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${selectedVariant === v ? 'border-[#ff3b1f] bg-[#ff3b1f]/15 text-white' : 'border-white/12 bg-white/[0.03] text-gray-300 hover:border-white/30'}">
+                    ${x3EscapeHTML(v)}
+                  </button>`).join('')}
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-wrap items-center gap-3 mb-8">
+              ${canReserve ? `
+                <div class="flex items-center border border-white/15 rounded-lg overflow-hidden bg-[#12151a] h-12">
+                  <button type="button" onclick="changePdQty(-1)" class="px-3.5 h-full text-gray-300 hover:bg-white/10">−</button>
+                  <span id="pd-qty" class="px-4 font-mono-tech font-bold text-sm text-white">${selectedQty}</span>
+                  <button type="button" onclick="changePdQty(1)" class="px-3.5 h-full text-gray-300 hover:bg-white/10">+</button>
+                </div>
+                <button type="button" onclick="x3AddToCart('${x3EscapeHTML(part.id)}', selectedQty, selectedVariant); x3ToggleCartDrawer(true);"
+                        class="btn-primary flex-1 h-12 px-6 rounded-lg text-sm">
+                  ${part.status === 'pre-order' ? 'Pre-Order / Reserve' : 'Add to Inquiry List'}
+                </button>
+                <a href="https://wa.me/${X3_WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener"
+                   class="btn-secondary h-12 px-5 rounded-lg text-xs flex items-center justify-center">
+                  WhatsApp Now
+                </a>
+              ` : `
+                <button type="button" onclick="x3OpenRestockModal('${x3EscapeHTML(part.id)}')"
+                        class="btn-primary flex-1 h-12 px-6 rounded-lg text-sm">
+                  Notify Me When Back in Stock
+                </button>
+                <a href="contact.html#inquiry" class="btn-secondary h-12 px-5 rounded-lg text-xs flex items-center justify-center">
+                  Request Special Order
+                </a>
+              `}
+            </div>
+
+            <!-- Compatibility Pills -->
+            <div class="border-t border-white/8 pt-5 mb-6">
+              <div class="text-xs font-mono-tech uppercase tracking-wider text-gray-400 mb-2.5">Compatible Motorcycles</div>
+              <div class="flex flex-wrap gap-2">
+                ${(part.compatibility || ['Universal']).map(b => `
+                  <a href="catalog.html?bike=${encodeURIComponent(b)}" class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-gray-300 hover:border-[#ff3b1f] hover:text-white transition-colors">
+                    ${x3EscapeHTML(b)}
+                  </a>`).join('')}
+              </div>
+            </div>
+
+            <!-- Technical Specs Table -->
+            <div class="x3-card rounded-xl overflow-hidden">
+              <div class="px-4 py-3 border-b border-white/8 bg-white/[0.02] font-display font-bold text-sm uppercase tracking-wider text-white">
+                Technical Specifications
+              </div>
+              <dl class="divide-y divide-white/6 text-sm">
+                <div class="px-4 py-2.5 flex justify-between gap-4">
+                  <dt class="text-gray-400">Material</dt>
+                  <dd class="text-white text-right font-medium">${x3EscapeHTML(part.material || 'Performance Grade')}</dd>
+                </div>
+                ${Object.entries(part.specs || {}).map(([k, v]) => `
+                  <div class="px-4 py-2.5 flex justify-between gap-4">
+                    <dt class="text-gray-400">${x3EscapeHTML(k)}</dt>
+                    <dd class="text-white text-right font-mono-tech text-xs">${x3EscapeHTML(v)}</dd>
+                  </div>`).join('')}
+              </dl>
+            </div>
+          </div>
+        </div>`;
+
+      // Related parts
+      const related = parts.filter(p => p.id !== part.id).sort((a, b) => (b.category === part.category ? 1 : 0) - (a.category === part.category ? 1 : 0)).slice(0, 4);
+      document.getElementById('pd-related').innerHTML = related.map(x3ProductCardHTML).join('');
+    }
+
+    function selectVariant(v) {
+      selectedVariant = v;
+      renderProductPage();
+    }
+
+    function changePdQty(delta) {
+      selectedQty = Math.max(1, selectedQty + delta);
+      const el = document.getElementById('pd-qty');
+      if (el) el.textContent = selectedQty;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      x3InitLayout('catalog');
+      renderProductPage();
+      window.addEventListener('x3:inventory-updated', renderProductPage);
+    });
+  </script>
+</body>
+</html>
